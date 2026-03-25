@@ -1,0 +1,49 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  moduleFormat  = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["dev-cinema"]
+}
+
+model Profile {
+  id    String       @id @default(uuid())
+  name  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+
+  @@schema("dev-cinema")
+}
+
+model Address {
+  id        String   @id @default(uuid())
+  street    String
+  number    Int
+  city      String
+  state     String
+  zipCode   String
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("dev-cinema")
+}
+
+model User {
+  id    String       @id @default(uuid())
+  email String       @unique
+  password String
+  name  String
+  profileId String
+  profile Profile    @relation(fields: [profileId], references: [id])
+  address Address?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("dev-cinema")
+}
