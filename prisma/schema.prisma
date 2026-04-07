@@ -1,7 +1,7 @@
 generator client {
-  provider      = "prisma-client"
-  output        = "../src/generated/prisma"
-  moduleFormat  = "cjs"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
@@ -10,11 +10,11 @@ datasource db {
 }
 
 model Profile {
-  id    String       @id @default(uuid())
-  name  String
+  id        String   @id @default(uuid())
+  name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  users User[]
+  users     User[]
 
   @@schema("dev-cinema")
 }
@@ -35,15 +35,99 @@ model Address {
 }
 
 model User {
-  id    String       @id @default(uuid())
-  email String       @unique
-  password String
-  name  String
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
   profileId String
-  profile Profile    @relation(fields: [profileId], references: [id])
-  address Address?
+  profile   Profile  @relation(fields: [profileId], references: [id])
+  address   Address?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@schema("dev-cinema")
+}
+
+model Genero {
+  id   Int    @id @default(autoincrement())
+  nome String @unique
+
+  filmes Filme[]
+
+  @@schema("dev-cinema")
+}
+
+model Filme {
+  id                  Int    @id @default(autoincrement())
+  titulo              String
+  duracao             Int
+  classificacaoEtaria String
+
+  generoId Int
+  genero   Genero @relation(fields: [generoId], references: [id])
+
+  sessoes Sessao[]
+
+  @@schema("dev-cinema")
+}
+
+model Sala {
+  id         Int    @id @default(autoincrement())
+  numero     String @unique
+  capacidade Int
+
+  sessoes Sessao[]
+
+  @@schema("dev-cinema")
+}
+
+model Sessao {
+  id            Int      @id @default(autoincrement())
+  data          DateTime
+  valorIngresso Float
+
+  filmeId Int
+  filme   Filme @relation(fields: [filmeId], references: [id])
+
+  salaId Int
+  sala   Sala @relation(fields: [salaId], references: [id])
+
+  ingressos Ingresso[]
+
+  @@schema("dev-cinema")
+}
+
+model Ingresso {
+  id        Int    @id @default(autoincrement())
+  tipo      String
+  valorPago Float
+
+  sessaoId Int
+  sessao   Sessao  @relation(fields: [sessaoId], references: [id])
+  pedido   Pedido? @relation(fields: [pedidoId], references: [id])
+  pedidoId Int?
+
+  @@schema("dev-cinema")
+}
+
+model LancheCombo {
+  id        Int     @id @default(autoincrement())
+  nome      String
+  descricao String
+  preco     Float
+  pedido    Pedido? @relation(fields: [pedidoId], references: [id])
+  pedidoId  Int?
+
+  @@schema("dev-cinema")
+}
+
+model Pedido {
+  id         Int      @id @default(autoincrement())
+  dataHora   DateTime @default(now())
+  valorTotal Float
+
+  ingressos Ingresso[]
+  combos    LancheCombo[]
 
   @@schema("dev-cinema")
 }
